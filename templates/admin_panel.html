@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Panel</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_panel.css') }}">
+</head>
+
+<body>
+
+    <header>
+
+        <h1>Admin Dashboard</h1>
+
+        <a href="{{ url_for('chat') }}">Back to Chat</a>
+
+        <a href="{{ url_for('logout') }}">Log Out</a>
+
+    </header>
+
+    <main>
+
+        <section>
+
+            <h2>Registered Users</h2>
+
+            {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+            <p class="notice">{{ message }}</p>
+            {% endfor %}
+            {% endwith %}
+
+            <table>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Password</th>
+                    <th>Edit User</th>
+                    <th>Change Role</th>
+                </tr>
+
+                {% for user in users %}
+
+                <tr>
+
+                    <td>{{ user["id"] }}</td>
+
+                    <td>{{ user["username"] }}</td>
+
+                    <td>
+                        {% if user["is_admin"] %}
+                        Admin
+                        {% else %}
+                        User
+                        {% endif %}
+                    </td>
+
+                    <td>{{ user["password"] }}</td>
+
+                    <td>
+
+                        <form action="{{ url_for('edit_user', user_id=user['id']) }}" method="POST">
+
+                            <input type="text" name="username" value="{{ user['username'] }}" maxlength="30" required>
+
+                            <input type="password" name="password" placeholder="New password (optional)">
+
+                            <button type="submit">
+                                Save Changes
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                    <td>
+
+                        {% if user["id"] != session["user_id"] %}
+
+                        <form action="{{ url_for('toggle_role', user_id=user['id']) }}" method="POST">
+
+                            <button type="submit">
+
+                                {% if user["is_admin"] %}
+                                Make User
+                                {% else %}
+                                Make Admin
+                                {% endif %}
+
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                        Current Admin
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No users found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </section>
+
+
+        <section>
+
+            <h2>Chat Messages</h2>
+
+            {% for msg in messages %}
+
+            <div class="message">
+
+                <strong>{{ msg["username"] }}</strong>
+
+                <p>{{ msg["message"] }}</p>
+
+                <form action="{{ url_for('delete_message', message_id=msg['id']) }}" method="POST">
+
+                    <button type="submit">
+                        Delete Message
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% else %}
+
+            <p>No messages found.</p>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

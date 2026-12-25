@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Chat Room</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+</head>
+
+<body>
+
+    <div class="chat-container">
+
+        <header>
+
+            <h1>Chat Room</h1>
+
+            <p>Welcome, {{ username }}!</p>
+
+            {% if session.get('is_admin') %}
+            <a href="{{ url_for('admin_panel') }}" class="admin-button">
+                Admin Panel
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('logout') }}">Log Out</a>
+
+        </header>
+
+        <main class="messages">
+
+            {% for msg in messages %}
+
+            <div class="message">
+
+                <strong>{{ msg["username"] }}</strong>
+
+                <p>{{ msg["message"] }}</p>
+
+            </div>
+
+            {% else %}
+
+            <p>No messages yet. Start chatting!</p>
+
+            {% endfor %}
+
+        </main>
+
+        <form method="POST">
+
+            <input type="text" name="message" placeholder="Write a message..." maxlength="2000" required>
+
+            <button type="submit">Send</button>
+
+        </form>
+
+    </div>
+
+</body>
+
+</html>
