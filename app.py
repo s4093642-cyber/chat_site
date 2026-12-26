@@ -10,13 +10,16 @@ from flask import (
 )
 
 import sqlite3
+import os
 
 
 app = Flask(__name__)
 
 app.secret_key = "change-this-to-a-random-secret"
 
-DATABASE = "database.db"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATABASE = os.path.join(BASE_DIR, "database.db")
 
 
 # DATABASE CONNECTION
@@ -38,14 +41,19 @@ def initialize_database():
 
     db = get_db()
 
-    with open("database.sql", "r", encoding="utf-8") as file:
+    sql_path = os.path.join(BASE_DIR, "database.sql")
+
+    with open(sql_path, "r", encoding="utf-8") as file:
 
         db.executescript(file.read())
 
     db.close()
 
 
+initialize_database()
+
 # HOME
+
 
 @app.route("/")
 def home():
@@ -384,7 +392,5 @@ def logout():
 # RUN APPLICATION
 
 if __name__ == "__main__":
-
-    initialize_database()
 
     app.run(host="0.0.0.0", port=5000, debug=False)
