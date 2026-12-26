@@ -21,6 +21,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 DATABASE = os.path.join(BASE_DIR, "database.db")
 
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "").strip()
+
 
 # DATABASE CONNECTION
 
@@ -148,7 +150,10 @@ def signin():
 
             session["username"] = user["username"]
 
-            session["is_admin"] = bool(user["is_admin"])
+            session["is_admin"] = (
+                user["username"] == ADMIN_USERNAME
+                and ADMIN_USERNAME != ""
+            )
 
             return redirect(url_for("chat"))
 
